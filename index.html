@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Carro autónomo | Control</title>
+
+  <style>
+    :root {
+      color-scheme: dark;
+      --fondo: #101827;
+      --panel: #1b273b;
+      --borde: #35445b;
+      --texto: #f1f5f9;
+      --secundario: #b5c3d6;
+      --verde: #86efac;
+      --rojo: #fca5a5;
+      --azul: #93c5fd;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--fondo);
+      color: var(--texto);
+      font-family: system-ui, sans-serif;
+      line-height: 1.5;
+    }
+
+    main {
+      max-width: 1000px;
+      margin: auto;
+      padding: 28px 18px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.8rem, 5vw, 2.5rem);
+    }
+
+    h2 { margin-top: 0; font-size: 1.15rem; }
+
+    p { color: var(--secundario); }
+
+    .subtitulo { margin: 6px 0 0; }
+
+    .estado {
+      padding: 9px 14px;
+      border: 1px solid var(--borde);
+      border-radius: 24px;
+      color: var(--secundario);
+    }
+
+    .aviso {
+      border-left: 4px solid var(--azul);
+      padding: 14px 18px;
+      background: #172b45;
+      border-radius: 8px;
+      margin-bottom: 22px;
+    }
+
+    .aviso p { margin: 0; color: var(--texto); }
+
+    .mediciones {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--borde);
+      border-radius: 16px;
+      padding: 22px;
+    }
+
+    .etiqueta {
+      margin: 0;
+      color: var(--secundario);
+      font-size: 0.95rem;
+    }
+
+    .valor {
+      margin: 12px 0;
+      font-size: 2.5rem;
+      font-weight: 750;
+      color: var(--azul);
+    }
+
+    .unidad {
+      font-size: 1rem;
+      color: var(--secundario);
+      font-weight: normal;
+    }
+
+    .detalle { margin: 0; font-size: 0.85rem; }
+
+    .columnas {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 20px;
+    }
+
+    .botones {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin: 20px 0;
+    }
+
+    button {
+      min-height: 56px;
+      border: none;
+      border-radius: 10px;
+      padding: 14px;
+      font: inherit;
+      font-weight: 750;
+    }
+
+    .iniciar { background: var(--verde); color: #10291b; }
+    .detener { background: var(--rojo); color: #401515; }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .dato {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      border-bottom: 1px solid var(--borde);
+      padding: 12px 0;
+    }
+
+    .dato:last-child { border-bottom: none; }
+
+    .dato span { color: var(--secundario); }
+
+    .brujula {
+      width: 180px;
+      height: 180px;
+      border: 2px solid var(--borde);
+      border-radius: 50%;
+      margin: 20px auto;
+      position: relative;
+      display: grid;
+      place-items: center;
+      background: #111c2e;
+    }
+
+    .referencia {
+      position: absolute;
+      top: 9px;
+      font-size: 0.8rem;
+      color: var(--secundario);
+    }
+
+    .sin-rumbo {
+      font-size: 2rem;
+      color: var(--secundario);
+    }
+
+    .centrado { text-align: center; }
+
+    footer {
+      margin-top: 24px;
+      color: var(--secundario);
+      font-size: 0.85rem;
+      text-align: center;
+    }
+
+    @media (max-width: 650px) {
+      .mediciones, .columnas { grid-template-columns: 1fr; }
+      .panel { padding: 18px; }
+    }
+  </style>
+</head>
+
+<body>
+  <main>
+    <header>
+      <div>
+        <h1>Carro autónomo</h1>
+        <p class="subtitulo">Panel de control y monitoreo</p>
+      </div>
+      <div class="estado" id="conexion">ESP32: sin conexión</div>
+    </header>
+
+    <section class="aviso" aria-label="Estado de preparación">
+      <p>
+        Interfaz preparada. Falta configurar la conexión con Firebase
+        y recibir datos de la ESP32.
+      </p>
+    </section>
+
+    <section class="mediciones" aria-label="Mediciones">
+      <article class="panel">
+        <h2 class="etiqueta">Distancia frontal</h2>
+        <div class="valor">
+          <span id="distancia">—</span>
+          <span class="unidad">cm</span>
+        </div>
+        <p class="detalle">Sensor ultrasónico HC-SR04</p>
+      </article>
+
+      <article class="panel">
+        <h2 class="etiqueta">Orientación</h2>
+        <div class="valor">
+          <span id="orientacion">—</span>
+          <span class="unidad">°</span>
+        </div>
+        <p class="detalle">Referencia de orientación pendiente</p>
+      </article>
+
+      <article class="panel">
+        <h2 class="etiqueta">Velocidad de giro Z</h2>
+        <div class="valor">
+          <span id="giro">—</span>
+          <span class="unidad">°/s</span>
+        </div>
+        <p class="detalle">Giroscopio MPU-6500 o compatible</p>
+      </article>
+    </section>
+
+    <div class="columnas">
+      <section class="panel">
+        <h2>Control del recorrido</h2>
+        <p id="ayuda-control">
+          Los controles se habilitarán cuando la conexión
+          y el estado del carro estén verificados.
+        </p>
+
+        <div class="botones">
+          <button
+            id="iniciar"
+            class="iniciar"
+            disabled
+            aria-describedby="ayuda-control">
+            Iniciar
+          </button>
+
+          <button
+            id="detener"
+            class="detener"
+            disabled
+            aria-describedby="ayuda-control">
+            Detener
+          </button>
+        </div>
+
+        <div class="dato">
+          <span>Estado del carro</span>
+          <strong id="estado-carro">Desconocido</strong>
+        </div>
+        <div class="dato">
+          <span>Última lectura</span>
+          <strong id="ultima-lectura">Sin datos</strong>
+        </div>
+        <div class="dato">
+          <span>Orden confirmada</span>
+          <strong id="orden-confirmada">Ninguna</strong>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>Dirección del carro</h2>
+
+        <div class="brujula" aria-label="Sin datos de orientación">
+          <span class="referencia">FRENTE INICIAL</span>
+          <span class="sin-rumbo">—</span>
+        </div>
+
+        <p class="centrado">
+          Esperando la orientación enviada por la ESP32.
+        </p>
+      </section>
+    </div>
+
+    <footer>
+      Proyecto final · ESP32 · Navegación sin cámara
+    </footer>
+  </main>
+</body>
+</html>
