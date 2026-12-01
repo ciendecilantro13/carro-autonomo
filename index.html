@@ -6,291 +6,425 @@
   <title>Carro autónomo | Control</title>
 
   <style>
-    :root {
-      color-scheme: dark;
-      --fondo: #101827;
-      --panel: #1b273b;
-      --borde: #35445b;
-      --texto: #f1f5f9;
-      --secundario: #b5c3d6;
-      --verde: #86efac;
-      --rojo: #fca5a5;
-      --azul: #93c5fd;
-    }
-
     * { box-sizing: border-box; }
 
     body {
       margin: 0;
-      background: var(--fondo);
-      color: var(--texto);
-      font-family: system-ui, sans-serif;
-      line-height: 1.5;
+      background: #101827;
+      color: #f1f5f9;
+      font-family: Arial, sans-serif;
     }
 
     main {
-      max-width: 1000px;
+      max-width: 1050px;
       margin: auto;
       padding: 28px 18px;
     }
 
-    header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 16px;
-      margin-bottom: 24px;
-    }
+    h1 { font-size: 36px; margin-bottom: 8px; }
+    h2 { font-size: 21px; }
+    p, label { line-height: 1.5; }
+    .muted { color: #b5c3d6; }
 
-    h1 {
-      margin: 0;
-      font-size: clamp(1.8rem, 5vw, 2.5rem);
-    }
-
-    h2 { margin-top: 0; font-size: 1.15rem; }
-
-    p { color: var(--secundario); }
-
-    .subtitulo { margin: 6px 0 0; }
-
-    .estado {
-      padding: 9px 14px;
-      border: 1px solid var(--borde);
-      border-radius: 24px;
-      color: var(--secundario);
-    }
-
-    .aviso {
-      border-left: 4px solid var(--azul);
-      padding: 14px 18px;
-      background: #172b45;
-      border-radius: 8px;
-      margin-bottom: 22px;
-    }
-
-    .aviso p { margin: 0; color: var(--texto); }
-
-    .mediciones {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 16px;
+    .card {
+      background: #1b273b;
+      border: 1px solid #35445b;
+      border-radius: 18px;
+      padding: 22px;
       margin-bottom: 20px;
     }
 
-    .panel {
-      background: var(--panel);
-      border: 1px solid var(--borde);
-      border-radius: 16px;
-      padding: 22px;
-    }
-
-    .etiqueta {
-      margin: 0;
-      color: var(--secundario);
-      font-size: 0.95rem;
-    }
-
-    .valor {
-      margin: 12px 0;
-      font-size: 2.5rem;
-      font-weight: 750;
-      color: var(--azul);
-    }
-
-    .unidad {
-      font-size: 1rem;
-      color: var(--secundario);
-      font-weight: normal;
-    }
-
-    .detalle { margin: 0; font-size: 0.85rem; }
-
-    .columnas {
+    .grid {
       display: grid;
-      grid-template-columns: 1.2fr 1fr;
-      gap: 20px;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
     }
 
-    .botones {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
+    .value {
+      font-size: 36px;
+      color: #93c5fd;
+      margin: 22px 0;
+    }
+
+    .status {
+      display: flex;
       gap: 12px;
-      margin: 20px 0;
+      flex-wrap: wrap;
+      margin: 22px 0;
+    }
+
+    .pill {
+      border: 1px solid #35445b;
+      border-radius: 24px;
+      padding: 10px 16px;
+    }
+
+    input {
+      display: block;
+      width: 100%;
+      background: #101827;
+      border: 1px solid #52627a;
+      border-radius: 8px;
+      padding: 13px;
+      margin: 6px 0 16px;
+      color: white;
+      font-size: 16px;
     }
 
     button {
-      min-height: 56px;
-      border: none;
+      border: 0;
       border-radius: 10px;
-      padding: 14px;
-      font: inherit;
-      font-weight: 750;
+      padding: 14px 22px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      background: #93c5fd;
+      color: #101827;
+      margin: 4px;
     }
 
-    .iniciar { background: var(--verde); color: #10291b; }
-    .detener { background: var(--rojo); color: #401515; }
+    button:disabled { opacity: .4; cursor: not-allowed; }
+    #iniciar { background: #6ee7b7; }
+    #detener { background: #fca5a5; }
 
-    button:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
+    #mensaje {
+      border-left: 4px solid #93c5fd;
+      background: #192d46;
+      padding: 16px;
+      overflow-wrap: anywhere;
     }
 
-    .dato {
-      display: flex;
-      justify-content: space-between;
-      gap: 16px;
-      border-bottom: 1px solid var(--borde);
-      padding: 12px 0;
-    }
+    [hidden] { display: none !important; }
 
-    .dato:last-child { border-bottom: none; }
-
-    .dato span { color: var(--secundario); }
-
-    .brujula {
-      width: 180px;
-      height: 180px;
-      border: 2px solid var(--borde);
-      border-radius: 50%;
-      margin: 20px auto;
-      position: relative;
-      display: grid;
-      place-items: center;
-      background: #111c2e;
-    }
-
-    .referencia {
-      position: absolute;
-      top: 9px;
-      font-size: 0.8rem;
-      color: var(--secundario);
-    }
-
-    .sin-rumbo {
-      font-size: 2rem;
-      color: var(--secundario);
-    }
-
-    .centrado { text-align: center; }
-
-    footer {
-      margin-top: 24px;
-      color: var(--secundario);
-      font-size: 0.85rem;
-      text-align: center;
-    }
-
-    @media (max-width: 650px) {
-      .mediciones, .columnas { grid-template-columns: 1fr; }
-      .panel { padding: 18px; }
+    @media (max-width: 700px) {
+      .grid { grid-template-columns: 1fr; }
+      h1 { font-size: 29px; }
     }
   </style>
 </head>
 
 <body>
-  <main>
-    <header>
-      <div>
-        <h1>Carro autónomo</h1>
-        <p class="subtitulo">Panel de control y monitoreo</p>
-      </div>
-      <div class="estado" id="conexion">ESP32: sin conexión</div>
-    </header>
+<main>
+  <h1>Carro autónomo</h1>
+  <p class="muted">Panel de control y monitoreo</p>
 
-    <section class="aviso" aria-label="Estado de preparación">
-      <p>
-        Interfaz preparada. Falta configurar la conexión con Firebase
-        y recibir datos de la ESP32.
-      </p>
+  <div class="status">
+    <span class="pill" id="firebaseEstado">Firebase: sin sesión</span>
+    <span class="pill" id="espEstado">ESP32: esperando datos</span>
+  </div>
+
+  <section class="card" id="acceso">
+    <h2>Iniciar sesión</h2>
+    <p class="muted">
+      Usa el usuario que creaste en Firebase Authentication.
+    </p>
+
+    <form id="formulario">
+      <label for="correo">Correo electrónico</label>
+      <input id="correo" type="email" autocomplete="username" required>
+
+      <label for="clave">Contraseña</label>
+      <input id="clave" type="password"
+             autocomplete="current-password" required>
+
+      <button id="entrar" type="submit">Conectar</button>
+    </form>
+  </section>
+
+  <section class="card" id="sesion" hidden>
+    <p>Sesión: <span id="usuario"></span></p>
+    <button id="salir">Cerrar sesión</button>
+  </section>
+
+  <p id="mensaje" role="status">
+    Introduce tu correo y contraseña para conectar.
+  </p>
+
+  <div class="grid">
+    <section class="card">
+      <h2>Distancia frontal</h2>
+      <div class="value"><span id="distancia">—</span> cm</div>
+      <p class="muted">Sensor ultrasónico HC-SR04</p>
     </section>
 
-    <section class="mediciones" aria-label="Mediciones">
-      <article class="panel">
-        <h2 class="etiqueta">Distancia frontal</h2>
-        <div class="valor">
-          <span id="distancia">—</span>
-          <span class="unidad">cm</span>
-        </div>
-        <p class="detalle">Sensor ultrasónico HC-SR04</p>
-      </article>
-
-      <article class="panel">
-        <h2 class="etiqueta">Orientación</h2>
-        <div class="valor">
-          <span id="orientacion">—</span>
-          <span class="unidad">°</span>
-        </div>
-        <p class="detalle">Referencia de orientación pendiente</p>
-      </article>
-
-      <article class="panel">
-        <h2 class="etiqueta">Velocidad de giro Z</h2>
-        <div class="valor">
-          <span id="giro">—</span>
-          <span class="unidad">°/s</span>
-        </div>
-        <p class="detalle">Giroscopio MPU-6500 o compatible</p>
-      </article>
+    <section class="card">
+      <h2>Orientación</h2>
+      <div class="value"><span id="orientacion">—</span> °</div>
+      <p class="muted">Ángulo enviado por la ESP32</p>
     </section>
 
-    <div class="columnas">
-      <section class="panel">
-        <h2>Control del recorrido</h2>
-        <p id="ayuda-control">
-          Los controles se habilitarán cuando la conexión
-          y el estado del carro estén verificados.
-        </p>
+    <section class="card">
+      <h2>Velocidad de giro Z</h2>
+      <div class="value"><span id="giro">—</span> °/s</div>
+      <p class="muted">Giroscopio</p>
+    </section>
+  </div>
 
-        <div class="botones">
-          <button
-            id="iniciar"
-            class="iniciar"
-            disabled
-            aria-describedby="ayuda-control">
-            Iniciar
-          </button>
+  <section class="card">
+    <h2>Control del recorrido</h2>
+    <button id="iniciar" disabled>Iniciar</button>
+    <button id="detener" disabled>Detener</button>
 
-          <button
-            id="detener"
-            class="detener"
-            disabled
-            aria-describedby="ayuda-control">
-            Detener
-          </button>
-        </div>
+    <p>Estado del carro: <strong id="estado">Sin datos</strong></p>
+    <p>Última lectura: <span id="ultima">Sin datos</span></p>
+    <p>Orden: <span id="orden">Ninguna</span></p>
 
-        <div class="dato">
-          <span>Estado del carro</span>
-          <strong id="estado-carro">Desconocido</strong>
-        </div>
-        <div class="dato">
-          <span>Última lectura</span>
-          <strong id="ultima-lectura">Sin datos</strong>
-        </div>
-        <div class="dato">
-          <span>Orden confirmada</span>
-          <strong id="orden-confirmada">Ninguna</strong>
-        </div>
-      </section>
+    <p class="muted">
+      Una orden enviada no confirma que el carro la haya ejecutado.
+      La ESP32 debe responder.
+    </p>
+  </section>
+</main>
 
-      <section class="panel">
-        <h2>Dirección del carro</h2>
+<script type="module">
+  import { initializeApp }
+    from "https://www.gstatic.com/firebasejs/12.11.0/firebase-app.js";
 
-        <div class="brujula" aria-label="Sin datos de orientación">
-          <span class="referencia">FRENTE INICIAL</span>
-          <span class="sin-rumbo">—</span>
-        </div>
+  import {
+    getAuth,
+    signInWithEmailAndPassword,
+    onAuthStateChanged,
+    signOut,
+    setPersistence,
+    browserSessionPersistence
+  } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-auth.js";
 
-        <p class="centrado">
-          Esperando la orientación enviada por la ESP32.
-        </p>
-      </section>
-    </div>
+  import {
+    getDatabase,
+    ref,
+    onValue,
+    set,
+    serverTimestamp
+  } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-database.js";
 
-    <footer>
-      Proyecto final · ESP32 · Navegación sin cámara
-    </footer>
-  </main>
+  // Copia aquí tu apiKey directamente desde Firebase.
+  // No escribas tu contraseña en este archivo.
+  const firebaseConfig = {
+    apiKey: "AIzaSyCcHD6xf2mIoNNm6mFkdJX414XImTftxtw",
+    authDomain: "carro-autonomo-cd16a.firebaseapp.com",
+    databaseURL:
+      "https://carro-autonomo-cd16a-default-rtdb.firebaseio.com",
+    projectId: "carro-autonomo-cd16a",
+    storageBucket: "carro-autonomo-cd16a.firebasestorage.app",
+    messagingSenderId: "341053163993",
+    appId: "1:341053163993:web:9a309fd42e9f96c551b1c8"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getDatabase(app);
+  const $ = id => document.getElementById(id);
+
+  let conectado = false;
+  let desfase = 0;
+  let datos = null;
+  let cancelarLectura = null;
+  let permisoLectura = false;
+  let enviando = false;
+  let ultimaOrden = null;
+
+  const numero = valor =>
+    typeof valor === "number" && Number.isFinite(valor);
+
+  const mostrarNumero = valor =>
+    numero(valor) ? valor.toFixed(1) : "—";
+
+  const ahora = () => Date.now() + desfase;
+
+  function datosRecientes() {
+    if (!numero(datos?.actualizado_ms)) return false;
+    const edad = ahora() - datos.actualizado_ms;
+    return edad >= -2000 && edad < 5000;
+  }
+
+  function actualizarPantalla() {
+    const sesion = !!auth.currentUser;
+    const reciente = sesion && conectado &&
+                     permisoLectura && datosRecientes();
+
+    $("firebaseEstado").textContent = !sesion
+      ? "Firebase: sin sesión"
+      : conectado
+        ? "Firebase: conectado"
+        : "Firebase: reconectando";
+
+    $("espEstado").textContent = reciente
+      ? "ESP32: datos recientes"
+      : "ESP32: esperando datos";
+
+    $("distancia").textContent =
+      reciente ? mostrarNumero(datos?.distancia_cm) : "—";
+
+    $("orientacion").textContent =
+      reciente ? mostrarNumero(datos?.orientacion_deg) : "—";
+
+    $("giro").textContent =
+      reciente ? mostrarNumero(datos?.giro_z_dps) : "—";
+
+    $("estado").textContent = reciente
+      ? String(datos?.estado ?? "No informado")
+      : "Sin datos recientes";
+
+    $("ultima").textContent = numero(datos?.actualizado_ms)
+      ? new Date(datos.actualizado_ms).toLocaleTimeString()
+      : "Sin datos";
+
+    // El firmware deberá publicar un identificador por arranque.
+    const tieneSesionRobot =
+      typeof datos?.sesion_id === "string" &&
+      datos.sesion_id.length > 0;
+
+    $("iniciar").disabled =
+      !reciente || !tieneSesionRobot || enviando;
+
+    $("detener").disabled =
+      !sesion || !conectado || !permisoLectura;
+
+    if (
+      reciente &&
+      ultimaOrden &&
+      datos?.ultimo_comando_id === ultimaOrden
+    ) {
+      $("orden").textContent = "Confirmada por la ESP32";
+    }
+  }
+
+  onValue(ref(db, ".info/connected"), snapshot => {
+    conectado = snapshot.val() === true;
+    actualizarPantalla();
+  });
+
+  onValue(ref(db, ".info/serverTimeOffset"), snapshot => {
+    desfase = numero(snapshot.val()) ? snapshot.val() : 0;
+  });
+
+  onAuthStateChanged(auth, user => {
+    if (cancelarLectura) cancelarLectura();
+    cancelarLectura = null;
+    datos = null;
+    permisoLectura = false;
+    ultimaOrden = null;
+    $("orden").textContent = "Ninguna";
+
+    $("acceso").hidden = !!user;
+    $("sesion").hidden = !user;
+    $("usuario").textContent = user?.email ?? "";
+
+    if (!user) {
+      $("mensaje").textContent =
+        "Introduce tu correo y contraseña para conectar.";
+      actualizarPantalla();
+      return;
+    }
+
+    $("mensaje").textContent =
+      "Sesión iniciada. Comprobando acceso a la base de datos…";
+
+    cancelarLectura = onValue(
+      ref(db, "carro/telemetria"),
+      snapshot => {
+        permisoLectura = true;
+        datos = snapshot.val();
+
+        $("mensaje").textContent = datos
+          ? "Lectura de Firebase activa. Revisando datos de la ESP32."
+          : "Acceso correcto. La ESP32 todavía no ha enviado datos.";
+
+        actualizarPantalla();
+      },
+      error => {
+        permisoLectura = false;
+        datos = null;
+        $("mensaje").textContent =
+          "No se pudo leer la base de datos: " + error.code +
+          ". Revisa que el UID de las reglas sea el de este usuario.";
+        actualizarPantalla();
+      }
+    );
+
+    actualizarPantalla();
+  });
+
+  $("formulario").addEventListener("submit", async event => {
+    event.preventDefault();
+    $("entrar").disabled = true;
+    $("mensaje").textContent = "Iniciando sesión…";
+
+    try {
+      await setPersistence(auth, browserSessionPersistence);
+
+      await signInWithEmailAndPassword(
+        auth,
+        $("correo").value.trim(),
+        $("clave").value
+      );
+
+      $("clave").value = "";
+    } catch (error) {
+      $("mensaje").textContent =
+        "No se pudo iniciar sesión: " + error.code;
+    } finally {
+      $("entrar").disabled = false;
+    }
+  });
+
+  $("salir").addEventListener("click", async () => {
+    try {
+      await signOut(auth);
+    } catch (error) {
+      $("mensaje").textContent =
+        "No se pudo cerrar sesión: " + error.code;
+    }
+  });
+
+  async function enviarOrden(accion) {
+    if (!auth.currentUser || !conectado || !permisoLectura) {
+      $("mensaje").textContent = "No hay conexión disponible.";
+      return;
+    }
+
+    if (
+      accion === "INICIAR" &&
+      (!datosRecientes() || !datos?.sesion_id || enviando)
+    ) {
+      $("mensaje").textContent =
+        "Esperando datos recientes y sesión de la ESP32.";
+      return;
+    }
+
+    const id = crypto.randomUUID();
+    ultimaOrden = id;
+    enviando = true;
+    actualizarPantalla();
+    $("orden").textContent = "Enviando " + accion + "…";
+
+    try {
+      await set(ref(db, "carro/comando"), {
+        id,
+        accion,
+        sesion_id: datos?.sesion_id ?? "",
+        emitido_ms: serverTimestamp(),
+        caduca_ms: ahora() + 5000
+      });
+
+      if (ultimaOrden === id) {
+        $("orden").textContent =
+          accion + " registrada en Firebase; esperando a la ESP32.";
+      }
+    } catch (error) {
+      if (ultimaOrden === id) {
+        $("orden").textContent = "Error de envío: " + error.code;
+      }
+    } finally {
+      enviando = false;
+      actualizarPantalla();
+    }
+  }
+
+  $("iniciar").addEventListener("click", () => enviarOrden("INICIAR"));
+  $("detener").addEventListener("click", () => enviarOrden("DETENER"));
+
+  setInterval(actualizarPantalla, 500);
+</script>
 </body>
 </html>
